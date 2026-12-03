@@ -67,6 +67,11 @@ vi.mock('expo-secure-store', async () => ({
 vi.mock('expo-localization', async () => ({
   getLocales: vi.fn(),
 }))
+// The native implementation, which React Native's bundler picks on iOS and Android (the web
+// file returns undefined). The web cases here never reach it: they don't run the native branch.
+vi.mock('../../../language/getDeviceAcceptLanguage', async () =>
+  import('../../../language/getDeviceAcceptLanguage/index.native'),
+)
 vi.mock('../../../expo', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../../expo')>()
   return { getExpoConstant: vi.fn(actual.getExpoConstant) }

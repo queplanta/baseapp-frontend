@@ -1,15 +1,11 @@
 import { getLocales } from 'expo-localization'
 import type { Mock } from 'vitest'
 
-import { getDeviceAcceptLanguage } from '..'
-import { isMobilePlatform } from '../../../os'
+import { getDeviceAcceptLanguage as getWebAcceptLanguage } from '..'
+import { getDeviceAcceptLanguage } from '../index.native'
 
 vi.mock('expo-localization', async () => ({
   getLocales: vi.fn(),
-}))
-
-vi.mock('../../../os', async () => ({
-  isMobilePlatform: vi.fn(),
 }))
 
 const locales = (...languageTags: string[]) =>
@@ -18,7 +14,6 @@ const locales = (...languageTags: string[]) =>
 describe('getDeviceAcceptLanguage', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    ;(isMobilePlatform as Mock).mockReturnValue(true)
   })
 
   it('lists the device languages in order, with decreasing quality', () => {
@@ -57,9 +52,9 @@ describe('getDeviceAcceptLanguage', () => {
   })
 
   it('returns undefined on the web, where the browser sends its own languages', () => {
-    ;(isMobilePlatform as Mock).mockReturnValue(false)
+    ;(getLocales as Mock).mockReturnValue(locales('pt-BR'))
 
-    expect(getDeviceAcceptLanguage()).toBeUndefined()
+    expect(getWebAcceptLanguage()).toBeUndefined()
     expect(getLocales).not.toHaveBeenCalled()
   })
 })
