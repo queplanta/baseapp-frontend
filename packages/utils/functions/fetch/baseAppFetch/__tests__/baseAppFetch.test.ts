@@ -654,6 +654,16 @@ describe('baseAppFetch', () => {
       expect(getLocales).not.toHaveBeenCalled()
     })
 
+    it('sends the saved language on native over an Accept-Language passed by the caller', async () => {
+      ;(isMobilePlatform as Mock).mockReturnValue(true)
+      ;(getItem as Mock).mockReturnValue('es')
+
+      await baseAppFetch('/test', { headers: { 'Accept-Language': 'fr' } })
+
+      expect(sentHeaders()['Accept-Language']).toBe('es')
+      expect(getLocales).not.toHaveBeenCalled()
+    })
+
     it("sends the device's languages on native when no language is saved", async () => {
       ;(isMobilePlatform as Mock).mockReturnValue(true)
       ;(getItem as Mock).mockReturnValue(null)

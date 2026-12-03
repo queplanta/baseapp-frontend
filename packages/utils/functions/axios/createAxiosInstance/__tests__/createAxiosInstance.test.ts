@@ -612,6 +612,16 @@ describe('createAxiosInstance', () => {
       expect(getLocales).not.toHaveBeenCalled()
     })
 
+    it('sends the saved language on native over an Accept-Language the request already has', async () => {
+      ;(isMobilePlatform as Mock).mockReturnValue(true)
+      ;(getItem as Mock).mockReturnValue('es')
+
+      const headers = await runInterceptor({ 'Accept-Language': 'fr' })
+
+      expect(headers['Accept-Language']).toBe('es')
+      expect(getLocales).not.toHaveBeenCalled()
+    })
+
     it("sends the device's languages on native when no language is saved", async () => {
       ;(isMobilePlatform as Mock).mockReturnValue(true)
       ;(getItem as Mock).mockReturnValue(null)
